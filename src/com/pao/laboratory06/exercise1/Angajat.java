@@ -2,7 +2,7 @@ package com.pao.laboratory06.exercise1;
 
 import java.util.Scanner;
 
-public class Angajat {
+public class Angajat implements Comparable<Angajat> {
     private String nume;
     private double salariu;
 
@@ -18,8 +18,12 @@ public class Angajat {
     }
 
     @Override
+    public int compareTo(Angajat altul) {
+        return Double.compare(this.salariu, altul.salariu);
+    }
+    @Override
     public String toString() {
-        return String.format("%s %.1f", nume, salariu);
+        return String.format(java.util.Locale.US, "%s %.1f", nume, salariu);
     }
 
     public String getNume() {
