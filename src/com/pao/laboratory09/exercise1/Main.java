@@ -4,26 +4,103 @@ import java.io.*;
 import java.util.*;
 
 public class Main {
+
     private static final String OUTPUT_FILE = "output/lab09_ex1.ser";
 
     public static void main(String[] args) throws Exception {
-        // TODO: Implementează conform Readme.md
-        //
-        // 1. Citește N din stdin, apoi cele N tranzacții (id suma data contSursa contDestinatie tip)
-        // 2. Setează câmpul note = "procesat" pe fiecare tranzacție înainte de serializare
-        // 3. Serializează lista de tranzacții în OUTPUT_FILE cu ObjectOutputStream (try-with-resources)
-        // 4. Deserializează lista din OUTPUT_FILE cu ObjectInputStream (try-with-resources)
-        // 5. Procesează comenzile din stdin până la EOF:
-        //    - LIST          → afișează toate tranzacțiile, câte una pe linie
-        //    - FILTER yyyy-MM → afișează tranzacțiile cu data care începe cu yyyy-MM
-        //                       sau "Niciun rezultat." dacă nu există
-        //    - NOTE id        → afișează "NOTE[id]: <valoarea câmpului note>"
-        //                       sau "NOTE[id]: not found" dacă id-ul nu există
-        //
-        // Format linie tranzacție:
-        //   [id] data tip: suma RON | contSursa -> contDestinatie
-        //   Ex: [1] 2024-01-15 CREDIT: 1500.00 RON | RO01SRC1 -> RO01DST1
 
-        System.out.println("TODO: implementează exercițiul 1");
+        Scanner sc = new Scanner(System.in);
+        sc.useLocale(Locale.US);
+
+        File outputDir = new File("output");
+        outputDir.mkdirs();
+
+        int n = sc.nextInt();
+
+        List<Tranzactie> tranzactii = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+
+            int id = sc.nextInt();
+            double suma = sc.nextDouble();
+            String data = sc.next();
+            String contSursa = sc.next();
+            String contDestinatie = sc.next();
+            TipTranzactie tip = TipTranzactie.valueOf(sc.next());
+
+            Tranzactie t = new Tranzactie(id, suma, data, contSursa, contDestinatie, tip);
+
+            t.note = "procesat";
+
+            tranzactii.add(t);
+        }
+
+        try (ObjectOutputStream out =
+                     new ObjectOutputStream(
+                             new FileOutputStream(OUTPUT_FILE))) {
+
+            out.writeObject(tranzactii);
+        }
+
+        List<Tranzactie> lista;
+
+        try (ObjectInputStream in =
+                     new ObjectInputStream(
+                             new FileInputStream(OUTPUT_FILE))) {
+
+            lista = (List<Tranzactie>) in.readObject();
+        }
+
+        while (sc.hasNext()) {
+
+            String cmd = sc.next();
+
+            if (cmd.equals("LIST")) {
+
+                for (Tranzactie t : lista) {
+                    System.out.println(t);
+                }
+            }
+
+            else if (cmd.equals("FILTER")) {
+
+                String prefix = sc.next();
+                boolean found = false;
+
+                for (Tranzactie t : lista) {
+                    if (t.getData().startsWith(prefix)) {
+                        System.out.println(t);
+                        found = true;
+                    }
+                }
+
+                if (!found) {
+                    System.out.println("Niciun rezultat.");
+                }
+            }
+
+            else if (cmd.equals("NOTE")) {
+
+                int id = sc.nextInt();
+                boolean found = false;
+
+                for (Tranzactie t : lista) {
+
+                    if (t.getId() == id) {
+                        System.out.println(
+                                "NOTE[" + id + "]: " + t.getNote()
+                        );
+                        found = true;
+                        break;
+                    }
+                }
+
+                if (!found) {
+                    System.out.println(
+                            "NOTE[" + id + "]: not found"
+                    );
+                }
+            }
+        }
     }
 }
