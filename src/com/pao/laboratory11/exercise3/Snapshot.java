@@ -1,0 +1,39 @@
+package com.pao.laboratory11.exercise3;
+
+import java.math.BigDecimal;
+import java.util.*;
+
+public final class Snapshot {
+
+    private final Map<String, Long> countByCountry;
+    private final Map<String, Long> countByChannel;
+    private final BigDecimal totalAmount;
+    private final List<Transaction> topTransactions;
+
+    public Snapshot(Map<String, Long> country,
+                    Map<String, Long> channel,
+                    BigDecimal total,
+                    List<Transaction> top) {
+
+        this.countByCountry = Collections.unmodifiableMap(new HashMap<>(country));
+        this.countByChannel = Collections.unmodifiableMap(new HashMap<>(channel));
+        this.totalAmount = total;
+        this.topTransactions = List.copyOf(top);
+    }
+
+    public Map<String, Long> getCountByCountry() {
+        return countByCountry;
+    }
+
+    public Map<String, Long> getCountByChannel() {
+        return countByChannel;
+    }
+
+    public BigDecimal getTotalAmount() {
+        return totalAmount;
+    }
+
+    public List<Transaction> getTopTransactions() {
+        return topTransactions;
+    }
+}
